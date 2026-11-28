@@ -7,7 +7,6 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.widget.RemoteViews;
 
 import java.util.Calendar;
@@ -52,19 +51,18 @@ public class ClockWidgetProvider extends AppWidgetProvider {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** ตั้งปลุกให้ตรงต้นนาทีถัดไป แล้วอัปเดตวิดเจ็ตซ้ำเรื่อย ๆ */
+    /** ตั้งปลุกแบบนาฬิกาปลุก (แม่นกว่า ระบบไม่เลื่อน) ให้ตรงต้นนาทีถัดไป */
     private static void scheduleNext(Context context) {
         AlarmManager am = context.getSystemService(AlarmManager.class);
         if (am == null) return;
         long now = System.currentTimeMillis();
-        long next = (now / 60000L + 1) * 60000L;
+        long next = (now / 60000L + 1) * 60000L + 200L; // +0.2 วินาที กันปลุกก่อนขอบนาที
         PendingIntent pi = tickIntent(context);
         try {
-            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
-                am.setAndAllowWhileIdle(AlarmManager.RTC, next, pi);
-            } else {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC, next, pi);
-            }
+            Intent open = new Intent(context, MainActivity.class);
+            PendingIntent show = PendingIntent.getActivity(context, 1, open,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(next, show), pi);
         } catch (SecurityException e) {
             am.setAndAllowWhileIdle(AlarmManager.RTC, next, pi);
         }
