@@ -84,12 +84,19 @@ public class ClockWidgetProvider extends AppWidgetProvider {
                 c.get(Calendar.DAY_OF_MONTH),
                 c.get(Calendar.DAY_OF_WEEK));
 
+        long now = System.currentTimeMillis();
+        long localMinutes = (now + c.getTimeZone().getOffset(now)) / 60000L;
+        KanjiWords.Word w = KanjiWords.forMinute(localMinutes);
+        int dow = c.get(Calendar.DAY_OF_WEEK);
+
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_clock);
-        views.setTextViewText(R.id.tv_time_kanji, r.timeKanji);
-        views.setTextViewText(R.id.tv_time_kana, r.timeKana);
+        views.setTextViewText(R.id.tv_date_en, KanjiWords.dateEnglish(
+                c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), dow));
         views.setTextViewText(R.id.tv_digital, r.digital);
-        views.setTextViewText(R.id.tv_date_kanji, r.dateKanji);
-        views.setTextViewText(R.id.tv_date_kana, r.dateKana);
+        views.setTextViewText(R.id.tv_word_kanji, w.kanji);
+        views.setTextViewText(R.id.tv_word_reading, w.romaji + "・" + w.kana);
+        views.setTextViewText(R.id.tv_word_meaning, w.meaning);
+        views.setTextViewText(R.id.tv_weekday, KanjiWords.weekday(dow));
         manager.updateAppWidget(ids, views);
     }
 }
