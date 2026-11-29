@@ -43,7 +43,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="10dp"
             android:textColor="#F6C945"
-            android:textSize="44sp" />
+            android:textSize="54sp" />
 
         <LinearLayout
             android:layout_width="0dp"
